@@ -1,0 +1,10 @@
+theme: jekyll-theme-cayman
+title: jetson edge ai proposal
+description: >-
+  StoreSense: privacy-first retail footfall analytics on NVIDIA Jetson — product proposal, architecture, phased prototype plan
+exclude:
+  - venv
+  - node_modules
+  - "*.py"
+  - "*.usda"
+  - requirements.txt
