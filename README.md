@@ -10,7 +10,7 @@
 |---|---|
 | [看板展示頁](demo/index.html) | 響應式客流看板示意；數字清楚標示為模擬，未把示範當成實測。 |
 | [邊緣原型與操作說明](storesense_edge/README.md) | OpenCV 攝影機輸入、YOLO/TensorRT person 推論、RAM 內匿名質心追蹤、進出線計數、本機 dashboard 與 SQLite 聚合。 |
-| [量測工具](storesense_edge/benchmark.py) | 以人工標註影片計算 Precision/Recall/F1、計數 MAE、exact-count rate、方向性進出 MAE、推論 P50/P95 和整段 FPS。 |
+| [量測工具原始碼](https://github.com/jjfishjj/jetson-edge-ai-proposal/blob/main/storesense_edge/benchmark.py) | 以人工標註影片計算 Precision/Recall/F1、計數 MAE、exact-count rate、方向性進出 MAE、推論 P50/P95 和整段 FPS。 |
 | [產品提案](docs/01-product-proposal.md) | 市場定位、目標客群、隱私設計與商業模式。 |
 | [技術架構](docs/02-technical-architecture.md) | Jetson 選型、產品目標架構與原型實作界線。 |
 | [原型計畫](docs/03-prototype-plan.md) | Phase 0–2 驗證假設、退出條件及當前原型狀態。 |
