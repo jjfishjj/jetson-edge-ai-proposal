@@ -1,30 +1,44 @@
-# StoreSense — Jetson 邊緣 AI 門市客流分析：產品企劃與原型設計
+# StoreSense — Jetson 邊緣 AI 門市客流分析
 
-以 **NVIDIA Jetson** 為核心的實體門市客流分析產品企劃：從市場定位、隱私設計、硬體選型（Jetson Orin Nano vs NX）、到分階段原型計畫。展示「PM 視角的邊緣 AI 產品規劃」完整思路。
+以 **NVIDIA Jetson** 為目標平台的隱私優先門市客流分析原型。專案從產品企劃延伸到可執行的單路攝影機邊緣服務、本機營運看板，以及人工標註的準確率/計數/延遲量測工具。
 
-*A complete product proposal for an edge-AI retail footfall analytics device on NVIDIA Jetson: market positioning, privacy-by-design architecture, hardware selection, BOM, and a phased prototype plan.*
+**[開啟 StoreSense 看板展示](https://jjfishjj.github.io/jetson-edge-ai-proposal/demo/)** — 這是 GitHub Pages 上的互動示意，客流數字為合成資料；準確率與 Jetson 延遲在真實硬體和標註集完成驗收前明確顯示「尚未測量」。
 
-## 為什麼是這個題目
+## 專案內容
 
-- **隱私法規**讓「影像上雲分析」在零售場景越來越難走 — 邊緣推論（影像不落地、只上傳統計數字）是結構性趨勢
-- 我的背景組合剛好對上：**遊戲數據分析**（人流=玩家行為分析的實體版：動線=漏斗、停留=engagement、回訪=留存）+ **硬體供應鏈採購**（BOM 成本與供應現實）+ **Jetson Nano DLI 證書**（平台能力邊界）
+| 文件 / 原型 | 說明 |
+|---|---|
+| [看板展示頁](demo/index.html) | 響應式客流看板示意；數字清楚標示為模擬，未把示範當成實測。 |
+| [邊緣原型與操作說明](storesense_edge/README.md) | OpenCV 攝影機輸入、YOLO/TensorRT person 推論、RAM 內匿名質心追蹤、進出線計數、本機 dashboard 與 SQLite 聚合。 |
+| [量測工具](storesense_edge/benchmark.py) | 以人工標註影片計算 Precision/Recall/F1、計數 MAE、exact-count rate、方向性進出 MAE、推論 P50/P95 和整段 FPS。 |
+| [產品提案](docs/01-product-proposal.md) | 市場定位、目標客群、隱私設計與商業模式。 |
+| [技術架構](docs/02-technical-architecture.md) | Jetson 選型、產品目標架構與原型實作界線。 |
+| [原型計畫](docs/03-prototype-plan.md) | Phase 0–2 驗證假設、退出條件及當前原型狀態。 |
 
-## 文件結構
+## 隱私處理
 
-| 文件 | 內容 |
-|------|------|
-| [docs/01-product-proposal.md](docs/01-product-proposal.md) | 市場定位、目標客群、隱私設計原則、商業模式 |
-| [docs/02-technical-architecture.md](docs/02-technical-architecture.md) | 系統架構、Jetson 選型對比、DeepStream pipeline 設計、BOM |
-| [docs/03-prototype-plan.md](docs/03-prototype-plan.md) | 三階段原型計畫、每階段的驗證指標與退出條件 |
+原始影格在攝影機端點之後只於裝置程序記憶體中推論：服務不寫入、不傳輸、不透過看板提供影像；RAM 內追蹤狀態只服務於跨線人流統計，離開程序即清除。持久化資料庫只存逐小時進出數、處理影格量與延遲彙總。無人臉辨識、生物特徵、個人 ID 或 re-identification。
 
-## 核心設計決策（摘要）
+離線 benchmark 的開發輸出會在**本機**留下逐影格偵測框座標供測試；不輸出影像，但座標仍是受測資料，請勿上傳或提交到公開 repo。
 
-1. **影像永不出裝置**：Jetson 上跑偵測+追蹤，只上傳匿名統計（進店數、動線熱區、停留時長）— 隱私是產品定位不是合規負擔
-2. **Jetson Orin Nano 8GB 起步**：單店 2–4 路攝影機夠用，BOM 控制在門市可接受的一次性成本
-3. **數據產品思維**：賣的不是攝影機是 dashboard — 零售版的「留存/漏斗/分群」分析，直接複用遊戲數據方法論
+## 量測原則
 
-## Stack（規劃）
+- 偵測品質：人工框選標註集上的 Precision、Recall、F1（IoU 0.5）。
+- 計數品質：有標註影格的人數 MAE、逐影格 exact-count rate；可另以整段人工進/出統計驗證方向性計數 MAE。
+- 效能：`model.predict()` 加偵測框同步取回的每影格延遲 P50/P95；整段影片處理 FPS。
+- 本 repo 不聲稱已達成原規劃中的 90% 計數準確率、Jetson 15 FPS/路或 7 日連續運作。它們需要在目標 Jetson、目標相機和具代表性的人工標註資料上實測。
 
-NVIDIA Jetson Orin Nano · DeepStream SDK · TensorRT · YOLO-family detector + ByteTrack · MQTT → 雲端 dashboard
+## 快速測試核心邏輯
 
-*Author: Jerome Kuo — AI PM, NVIDIA DLI certified (透過 Jetson Nano 開發人工智慧應用). 本 repo 為產品企劃文件；硬體原型為 Phase 1 里程碑。*
+```bash
+cd storesense_edge
+python -m unittest discover -s tests -v
+```
+
+完整 Jetson/桌面安裝與 benchmark 指令請見 [storesense_edge/README.md](storesense_edge/README.md)。
+
+## 產品方向與實作界線
+
+目標產品使用 Jetson、DeepStream/TensorRT 與可擴充的多鏡頭分析架構。當前可執行原型是單路 OpenCV/YOLO 流程，使用 RAM 內質心追蹤，尚非 ByteTrack/DeepStream 多路量產管線；Jetson 相容性、相機校正、遮擋場景和長時間穩定度仍待實機驗證。
+
+*Author: Jerome Kuo — AI PM, NVIDIA DLI certified (透過 Jetson Nano 開發人工智慧應用).*

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>StoreSense｜邊緣門市看板</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="StoreSense 首頁"><span class="brand-mark">S</span><span>StoreSense<small>EDGE ANALYTICS</small></span></a>
+      <div class="top-meta"><span class="local-pill"><i></i> 店內裝置</span><span id="clock">--:--</span></div>
+    </header>
+    <main id="top">
+      <section class="intro">
+        <div><div class="eyebrow">門市客流・即時概覽</div><h1>客流看板</h1><p>邊緣裝置即時分析。畫面不離開設備，不做人臉辨識。</p></div>
+        <div class="connection"><span id="status-dot" class="status-dot"></span><div><strong id="connection-title">連線中</strong><small id="model-name">等待邊緣服務</small></div><span class="refresh-mark" aria-hidden="true">↻</span></div>
+      </section>
+      <section class="kpis" aria-label="即時客流指標">
+        <article class="kpi primary"><div class="kpi-label"><span class="kpi-icon">↗</span>目前店內估計</div><div class="kpi-value" id="inside">—</div><div class="kpi-note">進店累計 − 出店累計</div><div class="kpi-line"></div></article>
+        <article class="kpi"><div class="kpi-label"><span class="kpi-icon in">↓</span>進店</div><div class="kpi-value" id="count-in">—</div><div class="kpi-note">裝置累計值</div></article>
+        <article class="kpi"><div class="kpi-label"><span class="kpi-icon out">↑</span>出店</div><div class="kpi-value" id="count-out">—</div><div class="kpi-note">裝置累計值</div></article>
+        <article class="kpi"><div class="kpi-label"><span class="kpi-icon">⌁</span>影格處理率</div><div class="kpi-value"><span id="fps">—</span><em>FPS</em></div><div class="kpi-note" id="frame-count">等待第一個影格</div></article>
+      </section>
+      <section class="content-grid">
+        <article class="panel trend-panel">
+          <div class="panel-head"><div><div class="eyebrow">HOURLY FLOW</div><h2>近 24 小時進出趨勢</h2></div><span class="live-tag"><i></i> 裝置統計</span></div>
+          <div class="chart-wrap"><div class="y-labels"><span>進店</span><span>出店</span></div><div id="trend" class="trend"><div class="empty-chart">連線後顯示本機彙總資料</div></div></div>
+          <div class="chart-legend"><span><i class="legend-in"></i>進店</span><span><i class="legend-out"></i>出店</span></div>
+          <div class="chart-foot">僅顯示逐小時彙總，沒有個人軌跡或影像。</div>
+        </article>
+        <article class="panel latency-panel">
+          <div class="panel-head"><div><div class="eyebrow">INFERENCE PERFORMANCE</div><h2>推論效能</h2></div><span class="chip">近 300 次</span></div>
+          <div class="latency-main"><div><span class="metric-caption">P50 延遲</span><strong><span id="p50">—</span><small>ms</small></strong></div><div><span class="metric-caption">P95 延遲</span><strong><span id="p95">—</span><small>ms</small></strong></div></div>
+          <div class="latency-bar"><span id="latency-bar"></span></div><div class="latency-scale"><span>0 ms</span><span id="latency-max">等待測量</span></div>
+          <div class="latency-foot"><span>推論樣本</span><strong id="latency-samples">—</strong></div>
+        </article>
+      </section>
+      <section class="panel privacy-panel">
+        <div class="panel-head"><div><div class="eyebrow">PRIVACY BY DESIGN</div><h2>隱私狀態</h2></div><span class="privacy-badge"><span>✓</span> 僅本機處理</span></div>
+        <div class="privacy-grid"><div><span class="check">✓</span><span>原始影格不儲存</span><b>RAM 即時處理</b></div><div><span class="check">✓</span><span>不提供影像串流</span><b>看板只收彙總值</b></div><div><span class="check">✓</span><span>無生物辨識</span><b>不做身分連結</b></div><div><span class="check">✓</span><span>追蹤 ID 不落地</span><b>程序結束即消失</b></div></div>
+        <div class="privacy-note">本機資料庫只保留逐小時進出人次、影格量及延遲摘要。統計不包含個人影像、臉部特徵或可識別軌跡。</div>
+      </section>
+      <section class="footnote"><span>StoreSense Edge Prototype</span><span>準確率須用本機人工標註集執行 benchmark；本看板不會捏造準確率。</span></section>
+    </main>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

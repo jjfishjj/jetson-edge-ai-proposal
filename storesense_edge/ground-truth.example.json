@@ -1,0 +1,7 @@
+{
+  "frames": [
+    {"frame": 0, "boxes": [[260, 80, 320, 460]]},
+    {"frame": 25, "boxes": [[280, 82, 340, 462]]}
+  ],
+  "expected_counts": {"in": 1, "out": 0}
+}

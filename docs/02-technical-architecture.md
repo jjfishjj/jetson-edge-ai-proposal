@@ -52,3 +52,19 @@ flowchart LR
 - 雲端：4 路 1080p 上行頻寬 + 隱私問題直接否決
 - 樹莓派 + NPU 棒：算力勉強跑 1 路小模型，無 DeepStream 生態，多路擴展即死路
 - Jetson 的真正價值：**TensorRT + DeepStream 的軟體棧**讓多路視訊分析工程成本可控，不是裸算力
+
+## 可執行原型：實作與目標架構的界線
+
+repo 內的 `storesense_edge/` 提供單路 OpenCV 相機/RTSP/GStreamer 輸入、YOLO person 推論、RAM 內質心配對追蹤、進出線計數與本機 HTTP 看板。原型可載入相容的 TensorRT `.engine`；看板預設只綁定 `127.0.0.1`，不提供影像串流。現階段沒有 MQTT 雲端上傳，多路 DeepStream/ByteTrack 也尚未接入；目標架構圖呈現的是後續產品方向，不能視為已完成的系統。
+
+### 隱私資料流
+
+攝影機影格 → 裝置 RAM 推論/短生命週期追蹤 → 進/出事件彙總 → SQLite 逐小時統計/延遲。原始影格不被寫檔、編碼或回傳；追蹤 ID 只在程序記憶體中。資料庫 schema 不含影格、臉部特徵或個人軌跡欄位。離線 benchmark 為本機開發工具，會另存逐影格偵測框座標供驗證，該檔案不應上傳。
+
+### 可驗收的測量
+
+- **偵測**：人工框選影格上的 Precision/Recall/F1，IoU 門檻 0.5；可標註抽樣影格，未標註影格不納入分數。
+- **人流計數**：逐標註影格的人數 MAE/exact-count rate；人工核對整段影片進店/出店總數後，計算兩方向的 count MAE 與 exact match。
+- **效能**：記錄 `model.predict()` 加偵測框同步取回的 P50/P95/平均 wall-clock 延遲，以及整段影片從讀取至推論完成的 FPS。這不是 camera-to-dashboard 的端到端延遲。
+
+目前工作環境沒有 Jetson、攝影機或人工標註門市資料，所以 repo 只提供工具與可測試的核心邏輯，沒有宣稱任何實機準確率、FPS、功耗或長時間穩定性結果。Jetson 上需配合 JetPack 相容的 PyTorch/TensorRT/OpenCV，且應在相同模型、解析度、功耗模式與相機視角下記錄測量條件。

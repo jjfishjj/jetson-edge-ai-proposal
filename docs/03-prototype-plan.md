@@ -41,3 +41,9 @@
 
 - DeepStream SDK、TensorRT、Jetson 平台（DLI Jetson Nano 課程為起點）
 - Phase 2 後可評估：Metropolis 生態系合作夥伴計畫、TAO Toolkit 做客製模型微調
+
+## 原型實作狀態與下一個驗收點
+
+目前 repo 已有可執行的單路本機邊緣服務與看板、RAM 內進出線計數、逐小時彙總儲存，以及 benchmark/單元測試。benchmark 將回報偵測 Precision/Recall/F1、標註影格人數 MAE/exact-count rate、人工核對進/出總數的方向性 MAE，以及 P50/P95 推論延遲和整段 FPS。
+
+這只是桌面可開發原型，尚無 Jetson 裝置、門市攝影機或人工標註資料的驗收結果。Phase 0 的下一步是準備本機標註測試片段並實際跑出報告；Phase 1 仍需 Jetson Orin Nano、目標 camera/backend、功耗模式設定和連續運轉測試。原計畫的「準確率 ≥ 90%」「15 FPS/路」「7 天無重啟」是待驗證門檻，不是目前成果。
