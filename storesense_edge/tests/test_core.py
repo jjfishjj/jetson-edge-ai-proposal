@@ -40,6 +40,11 @@ class CrossingCounterTests(unittest.TestCase):
         self.assertEqual(counter.update([[10, 47, 30, 67]], 100, 100), ["in"])
         self.assertEqual(counter.update([[10, 32, 30, 52]], 100, 100), ["out"])
 
+    def test_rejects_invalid_line_deadband(self):
+        for deadband in (-0.01, 0.5):
+            with self.subTest(deadband=deadband), self.assertRaises(ValueError):
+                CrossingCounter(line_deadband=deadband)
+
 
 class MetricsTests(unittest.TestCase):
     def test_detection_and_count_metrics(self):
