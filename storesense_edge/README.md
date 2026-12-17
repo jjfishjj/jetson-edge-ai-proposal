@@ -77,11 +77,12 @@ P50/P95 量的是 `model.predict()` 單影格呼叫加偵測框同步搬回 CPU 
 
 ## 測試
 
-核心計數/準確率邏輯不依賴 OpenCV 或模型套件；`test_privacy.py` 另用 Flask 測試 client 驗證 stats API 只回彙總資料、沒有影像路由，並檢查 SQLite 欄位：
+核心計數/準確率邏輯不依賴 OpenCV 或模型套件；`test_privacy.py` 另用 Flask 測試 client 驗證 stats API 只回彙總資料、沒有影像路由，並檢查 SQLite 欄位。看板格式回歸測試使用 Node.js 內建 test runner，無需額外 npm 套件：
 
 ```bash
 cd storesense_edge
 python -m unittest discover -s tests -v
+node --test tests/test_dashboard.js
 ```
 
 ## 未完成的產品化工作
