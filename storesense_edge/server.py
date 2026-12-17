@@ -155,7 +155,8 @@ def parse_source(value: str):
 
 
 def run_capture(source: str, model, state: RuntimeState, axis: str,
-                line_ratio: float, confidence: float, device: str | None) -> None:
+                line_ratio: float, line_deadband: float,
+                confidence: float, device: str | None) -> None:
     import cv2
 
     parsed = parse_source(source)
@@ -168,7 +169,8 @@ def run_capture(source: str, model, state: RuntimeState, axis: str,
             state.status = "camera_error"
         return
 
-    counter = CrossingCounter(axis=axis, line_ratio=line_ratio)
+    counter = CrossingCounter(axis=axis, line_ratio=line_ratio,
+                              line_deadband=line_deadband)
     last_flush = time.monotonic()
     try:
         while True:
@@ -233,9 +235,16 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--line-axis", choices=["x", "y"], default="x", help="x=vertical line; y=horizontal line")
     parser.add_argument("--line-ratio", type=float, default=0.5, help="Position along frame (0..1)")
+    parser.add_argument("--line-deadband", type=float, default=0.02,
+                        help="Hysteresis band width as a fraction of frame extent")
     parser.add_argument("--confidence", type=float, default=0.35)
     parser.add_argument("--device", default=None, help="Ultralytics device, for example 0 or cpu")
     args = parser.parse_args()
+
+    if not 0.0 < args.line_ratio < 1.0:
+        parser.error("--line-ratio must be between 0 and 1")
+    if not 0.0 <= args.line_deadband < 0.5:
+        parser.error("--line-deadband must be between 0 (inclusive) and 0.5")
 
     from ultralytics import YOLO
 
@@ -247,7 +256,8 @@ def main() -> None:
     state = RuntimeState(db, model_path.name)
     worker = threading.Thread(
         target=run_capture,
-        args=(args.source, model, state, args.line_axis, args.line_ratio, args.confidence, args.device),
+        args=(args.source, model, state, args.line_axis, args.line_ratio,
+              args.line_deadband, args.confidence, args.device),
         daemon=True,
         name="storesense-camera",
     )

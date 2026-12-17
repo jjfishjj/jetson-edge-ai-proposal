@@ -1,6 +1,7 @@
 import unittest
 
-from core import CrossingCounter, evaluate_directional_counts, evaluate_frames, latency_summary
+from core import (CrossingCounter, evaluate_deadband_sweep,
+                  evaluate_directional_counts, evaluate_frames, latency_summary)
 
 
 class CrossingCounterTests(unittest.TestCase):
@@ -73,6 +74,27 @@ class MetricsTests(unittest.TestCase):
         result = latency_summary([1, 2, 3, 4, 100])
         self.assertEqual(result["p50_ms"], 3.0)
         self.assertEqual(result["p95_ms"], 100.0)
+
+
+class DeadbandSweepTests(unittest.TestCase):
+    def test_sweep_replays_same_detections_and_scores_manual_counts(self):
+        box_at = lambda center_x: [center_x - 5, 10, center_x + 5, 30]
+        detections = [([box_at(x)], 100, 100) for x in (40, 49, 51, 49, 60)]
+
+        results = evaluate_deadband_sweep(
+            detections, [0.04, 0.0, 0.04], expected_counts={"in": 1, "out": 0}
+        )
+
+        self.assertEqual([row["line_deadband"] for row in results], [0.0, 0.04])
+        self.assertEqual(results[0]["directional_counts_predicted"], {"in": 2, "out": 1})
+        self.assertEqual(results[1]["directional_counts_predicted"], {"in": 1, "out": 0})
+        self.assertEqual(results[1]["directional_count_evaluation"]["directional_count_mae_people"], 0.0)
+
+    def test_sweep_requires_valid_candidates(self):
+        with self.assertRaises(ValueError):
+            evaluate_deadband_sweep([], [])
+        with self.assertRaises(ValueError):
+            evaluate_deadband_sweep([], [0.5])
 
 
 if __name__ == "__main__":

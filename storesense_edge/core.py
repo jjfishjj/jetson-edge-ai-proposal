@@ -179,6 +179,41 @@ def evaluate_directional_counts(expected: dict, actual: dict) -> dict:
     }
 
 
+def evaluate_deadband_sweep(frame_detections: Iterable[tuple[Iterable[Box], int, int]],
+                            deadbands: Iterable[float], axis: str = "x",
+                            line_ratio: float = 0.5,
+                            expected_counts: dict | None = None,
+                            max_distance: float = 80.0,
+                            max_age: int = 20) -> list[dict]:
+    """Replay detections through independent counters for each deadband value."""
+    candidates = sorted({float(value) for value in deadbands})
+    if not candidates:
+        raise ValueError("at least one deadband candidate is required")
+    counters = {
+        value: CrossingCounter(axis=axis, line_ratio=line_ratio,
+                               max_distance=max_distance, max_age=max_age,
+                               line_deadband=value)
+        for value in candidates
+    }
+    totals = {value: {"in": 0, "out": 0} for value in candidates}
+    for boxes, width, height in frame_detections:
+        for value, counter in counters.items():
+            for event in counter.update(boxes, width, height):
+                totals[value][event] += 1
+    results = []
+    for value in candidates:
+        row = {
+            "line_deadband": value,
+            "directional_counts_predicted": totals[value],
+        }
+        if expected_counts is not None:
+            row["directional_count_evaluation"] = evaluate_directional_counts(
+                expected_counts, totals[value]
+            )
+        results.append(row)
+    return results
+
+
 def percentile(values: Iterable[float], percent: float) -> float | None:
     ordered = sorted(float(v) for v in values)
     if not ordered:
