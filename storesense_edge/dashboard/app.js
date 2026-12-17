@@ -1,5 +1,10 @@
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => Number.isFinite(Number(n)) ? Number(n).toLocaleString('zh-TW') : '—';
+const fmt = (n) => {
+  const value = Number(n);
+  return n !== null && n !== undefined && n !== '' && Number.isFinite(value)
+    ? value.toLocaleString('zh-TW')
+    : '—';
+};
 
 function drawTrend(rows) {
   const root = $('trend');
