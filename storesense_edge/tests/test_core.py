@@ -33,6 +33,13 @@ class CrossingCounterTests(unittest.TestCase):
             self.assertEqual(counter.update([box_at(center_x)], 100, 100), [])
         self.assertEqual(counter.update([box_at(40)], 100, 100), ["out"])
 
+    def test_counts_top_to_bottom_crossing_with_deadband(self):
+        counter = CrossingCounter(axis="y", line_ratio=0.5, max_distance=100)
+        self.assertEqual(counter.update([[10, 20, 30, 40]], 100, 100), [])
+        self.assertEqual(counter.update([[10, 40, 30, 60]], 100, 100), [])
+        self.assertEqual(counter.update([[10, 47, 30, 67]], 100, 100), ["in"])
+        self.assertEqual(counter.update([[10, 32, 30, 52]], 100, 100), ["out"])
+
 
 class MetricsTests(unittest.TestCase):
     def test_detection_and_count_metrics(self):
