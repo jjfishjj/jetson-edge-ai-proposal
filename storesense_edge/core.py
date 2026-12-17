@@ -25,17 +25,22 @@ class CrossingCounter:
 
     Track IDs exist only in this process's RAM and are never returned or persisted.
     ``axis='x'`` defines a vertical line; left-to-right is ``in``. ``axis='y'``
-    defines a horizontal line; top-to-bottom is ``in``.
+    defines a horizontal line; top-to-bottom is ``in``. A small deadband around
+    the line prevents detection jitter from repeatedly flipping crossing events.
     """
 
     def __init__(self, axis: str = "x", line_ratio: float = 0.5,
-                 max_distance: float = 80.0, max_age: int = 20) -> None:
+                 max_distance: float = 80.0, max_age: int = 20,
+                 line_deadband: float = 0.02) -> None:
         if axis not in {"x", "y"}:
             raise ValueError("axis must be 'x' or 'y'")
         if not 0.0 < line_ratio < 1.0:
             raise ValueError("line_ratio must be between 0 and 1")
+        if not 0.0 <= line_deadband < 0.5:
+            raise ValueError("line_deadband must be between 0 (inclusive) and 0.5")
         self.axis = axis
         self.line_ratio = line_ratio
+        self.line_deadband = line_deadband
         self.max_distance = max_distance
         self.max_age = max_age
         self._tracks: dict[int, _Track] = {}
@@ -45,7 +50,14 @@ class CrossingCounter:
     def _side(self, center: tuple[float, float], width: int, height: int) -> int:
         coordinate = center[0] if self.axis == "x" else center[1]
         extent = width if self.axis == "x" else height
-        return -1 if coordinate < extent * self.line_ratio else 1
+        ratio = coordinate / extent
+        lower = max(0.0, self.line_ratio - self.line_deadband / 2)
+        upper = min(1.0, self.line_ratio + self.line_deadband / 2)
+        if ratio < lower:
+            return -1
+        if ratio > upper:
+            return 1
+        return 0
 
     def update(self, boxes: Iterable[Box], width: int, height: int) -> list[str]:
         self._frame += 1
@@ -74,10 +86,11 @@ class CrossingCounter:
             track = self._tracks[track_id]
             center = centers[index]
             side = self._side(center, width, height)
-            if side != track.side:
+            if side and track.side and side != track.side:
                 events.append("in" if track.side < side else "out")
             track.center = center
-            track.side = side
+            if side:
+                track.side = side
             track.last_seen = self._frame
 
         for index, center in enumerate(centers):

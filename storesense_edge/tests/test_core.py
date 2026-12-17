@@ -22,6 +22,17 @@ class CrossingCounterTests(unittest.TestCase):
         self.assertEqual(events, ["in"])
         self.assertTrue(all(event in {"in", "out"} for event in events))
 
+    def test_deadband_suppresses_repeated_crossings_from_line_jitter(self):
+        counter = CrossingCounter(axis="x", line_ratio=0.5, max_distance=100)
+        box_at = lambda center_x: [center_x - 5, 10, center_x + 5, 30]
+        self.assertEqual(counter.update([box_at(40)], 100, 100), [])
+        for center_x in (49, 51, 49, 51):
+            self.assertEqual(counter.update([box_at(center_x)], 100, 100), [])
+        self.assertEqual(counter.update([box_at(52)], 100, 100), ["in"])
+        for center_x in (51, 49, 51):
+            self.assertEqual(counter.update([box_at(center_x)], 100, 100), [])
+        self.assertEqual(counter.update([box_at(40)], 100, 100), ["out"])
+
 
 class MetricsTests(unittest.TestCase):
     def test_detection_and_count_metrics(self):

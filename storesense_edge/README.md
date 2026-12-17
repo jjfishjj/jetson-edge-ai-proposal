@@ -32,6 +32,8 @@ python server.py --model /path/to/local-model.engine --source 0 --device 0
 
 `--line-axis x` 是垂直線，左到右算進店；`--line-axis y` 是水平線，上到下算進店。`--line-ratio 0.5` 把線放在畫面中心，調整比例可把計數線移到入口。現場需先校正相機視角、計數線和方向。
 
+計數線預設有畫面尺度 2% 的遲滯帶（線兩側各 1%）；追蹤中心點須離開遲滯帶才更新所在側，減少偵測框在邊界附近抖動時重複觸發進出事件。
+
 ## Jetson 安裝備註
 
 `requirements.txt` 是一般 Python/開發機的依賴範例。Jetson 上請以正在使用的 JetPack/L4T 版本為準：優先使用 JetPack 隨附且有 GStreamer/Tegra 支援的 OpenCV，不要直接以 PyPI `opencv-python` 覆蓋系統 OpenCV；PyTorch、Ultralytics、TensorRT 也必須符合 JetPack 的相容版本。先在目標 Jetson 驗證模型可載入與 camera backend，再做長時間測試。
